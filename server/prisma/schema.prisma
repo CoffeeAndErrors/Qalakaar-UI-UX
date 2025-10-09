@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                Int              @id @default(autoincrement())
+  firstName         String?
+  lastName          String?
+  email             String           @unique
+  password          String
+  isVerified Boolean  @default(false) 
+  role              Role             @default(CLIENT)
+  otp               Int?
+  band              String?
+  checkIn           CheckIn[]
+  issues            Issue[]
+  feedback          Feedback[]
+  artistBookings    Booking[]        @relation("ArtistBookings") 
+  artistProfile     ArtistProfile?
+  paymentsMade      Payment[]        @relation("Payer")
+  paymentsReceived  Payment[]        @relation("Payee")
+  hostedEvents      Event[]          @relation("HostEvents")       
+  artistEvents      Event[]          @relation("ArtistEvents")     
+  coordinatedEvents Event[]          @relation("CoordinatorEvents")
+  image             String?
+
+   onboarding        Onboarding?
+  
+}
+
+model Event {
+  id           Int       @id @default(autoincrement())
+  name         String
+  time         DateTime  @default(now())
+  duration     Int
+  strength     Int?
+  isActive     Boolean    @default(true)
+  hostId       Int
+  host         User      @relation("HostEvents", fields: [hostId], references: [id])
+  venueId      Int         
+  venue        Venue     @relation(fields: [venueId], references: [id])
+  payments     Payment[]
+  bookings     Booking[]
+  issues       Issue[]
+  checkIn      CheckIn[]
+  feedback     Feedback[]
+  artists      User[]    @relation("ArtistEvents")
+  coordinators User[]    @relation("CoordinatorEvents")
+}
+
+model Issue {
+  id          Int          @id @default(autoincrement())
+  userId      Int
+  eventId     Int?
+  title       String
+  description String
+  priority    Priority
+  recipient   String
+  status      IssueStatus  @default(OPEN)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id])
+  event       Event?       @relation(fields: [eventId], references: [id])
+}
+
+
+model Feedback {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  eventId   Int
+  review    String?     
+  stars     Float         
+  createdAt DateTime @default(now())
+  isActive  Boolean  @default(true)
+  note      String?
+  user      User   @relation(fields: [userId], references: [id])
+  event     Event  @relation(fields: [eventId], references: [id])
+}
+
+enum Priority {
+  ADMIN
+  COORDINATOR
+}
+
+enum IssueStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum Role {
+  ARTIST
+  CLIENT
+  COORDINATOR
+  ADMIN
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model Booking {
+  id        Int      @id @default(autoincrement())
+  eventId   Int
+  artistId  Int
+  status    BookingStatus @default(PENDING) 
+  createdAt DateTime @default(now())
+  event     Event   @relation(fields: [eventId], references: [id])
+  artist    User    @relation("ArtistBookings",fields: [artistId], references: [id])
+
+  @@unique([eventId, artistId])
+}
+model Venue {
+  id        Int     @id @default(autoincrement())
+  name      String
+  address   String
+  capacity  Int
+  latitude  Float?
+  longitude Float?
+  events    Event[]
+}
+
+
+model Payment {
+  id          Int      @id @default(autoincrement())
+  amount      Float
+  currency    String   @default("INR")
+  eventId     Int
+  payerId     Int     
+  payeeId     Int     
+  status      PaymentStatus @default(PENDING)
+  createdAt   DateTime @default(now())
+  event       Event   @relation(fields: [eventId], references: [id])
+  payer       User    @relation("Payer", fields: [payerId], references: [id])
+  payee       User    @relation("Payee", fields: [payeeId], references: [id])
+}
+
+model ArtistProfile {
+  id         Int    @id @default(autoincrement())
+  userId     Int    @unique
+  genre      String
+  experience Int 
+  user       User   @relation(fields: [userId], references: [id])
+}
+
+model OTP {
+  id        Int      @id @default(autoincrement())
+  email     String
+  code      String
+  createdAt DateTime @default(now())
+
+  @@unique([email, code]) // ensures same OTP isn’t repeated for an email
+  @@index([email])        // faster lookup when verifying
+}
+
+model CheckIn {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  eventId   Int
+  location  String?        // optional descriptive label
+  latitude  Float
+  longitude Float
+  time      DateTime @default(now())
+  user      User     @relation(fields:[userId], references:[id])
+  event     Event    @relation(fields:[eventId], references:[id])
+}
+
+model Onboarding {
+  id        Int      @id @default(autoincrement())
+  email     String
+  name      String
+  phone     String
+  location  String
+  profile   String
+  genre     String
+  skills    String
+  portfolio String?
+  status    OnboardingStatus @default(PENDING)
+  createdAt DateTime @default(now())
+
+  userId    Int?   @unique
+  user      User?  @relation(fields: [userId], references: [id])
+}
+
+model paymentDetails{
+upiNumber   String @id
+Bankacount  String
+IFSCcode    String
+}
+
+enum OnboardingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}

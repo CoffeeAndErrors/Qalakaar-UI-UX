@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "public"."Feedback" ALTER COLUMN "stars" SET DATA TYPE DOUBLE PRECISION;

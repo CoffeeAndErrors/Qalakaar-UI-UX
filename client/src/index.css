@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* ✅ Global page background and text color */
+body {
+  background-color: #d72d18; /* solid red */
+  color: black;
+  margin: 0;
+  padding: 0;
+  font-family: sans-serif;
+}
+
+/* ✅ Floating music notes container */
+.music-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none; /* ensures notes don't block clicks */
+}
+
+/* ✅ Individual note styling */
+.note {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.3); /* light color for visibility on red */
+  font-size: 2rem;
+  animation: float 20s infinite linear;
+  user-select: none;
+}
+
+/* ✅ Floating animation */
+@keyframes float {
+  from {
+    transform: translateY(100vh) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-10vh) scale(1.5);
+    opacity: 0;
+  }
+}
