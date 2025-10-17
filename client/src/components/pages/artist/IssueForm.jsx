@@ -75,111 +75,146 @@ const IssueForm = () => {
   };
 
   return (
-    <div className="relative flex min-h-screen overflow-visible bg-[#E5383B]">
-      <Sidebar />
+    <div className="relative min-h-screen bg-[#E5383B]">
+      {/* Premium subtle radial texture for depth */}
+      <div className="pointer-events-none absolute inset-0 opacity-10">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,white_0,transparent_25%),radial-gradient(circle_at_80%_30%,white_0,transparent_20%)]" />
+      </div>
 
-      <div className="flex-grow flex items-center justify-center px-6 py-10 relative z-10">
-        <div className="bg-white/95 shadow-xl rounded-xl border border-gray-200 w-full max-w-2xl p-8 relative z-10 overflow-visible">
-          {error && (
-            <div className="bg-red-100 text-red-700 p-3 rounded mb-3 text-center w-full text-sm">
-              {error}
-            </div>
-          )}
+      <div className="relative z-10 flex">
+        <Sidebar />
 
-          {submittedIssues.length > 0 ? (
-            <div className="p-4 rounded-lg w-full text-center text-black shadow-md">
-              <div className="text-3xl mb-2">&#10004;</div>
-              <h2 className="text-xl font-bold mb-2">Thank you!</h2>
-              <p className="mb-1 text-sm">
-                Your issue has been submitted successfully and sent to{" "}
-                <strong>{submittedIssues[submittedIssues.length - 1].recipient}</strong>.
-              </p>
-              <p className="text-xs">
-                Your issue ID is:{" "}
-                <strong>{submittedIssues[submittedIssues.length - 1].id}</strong>
-              </p>
-            </div>
-          ) : (
-            <form
-              onSubmit={handleSubmit}
-              className="p-4 rounded-lg w-full text-black text-center shadow-md"
-            >
-              <h1 className="text-xl font-extrabold mb-4">Submit an Issue</h1>
-
-              {/* Event ID */}
-              <div className="mb-3 text-left">
-                <label htmlFor="eventId" className="block mb-1 font-semibold text-black text-sm">
-                  Event ID
-                </label>
-                <input
-                  type="number"
-                  id="eventId"
-                  value={eventId}
-                  onChange={(e) => setEventId(e.target.value)}
-                  className="w-full py-1.5 px-2 border border-black rounded text-[#d72d18] text-sm focus:outline-none focus:ring-2 focus:ring-[#d72d18]"
-                  placeholder="Enter Event ID"
-                />
+        <main className="flex-1">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            {/* Card container */}
+            <section className="mx-auto max-w-2xl rounded-2xl bg-white shadow-xl ring-1 ring-black/5 overflow-hidden">
+              {/* Card header */}
+              <div className="border-b border-gray-100 px-5 sm:px-8 py-4 sm:py-5">
+                <div className="flex items-center justify-between gap-3">
+                  <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-black">
+                    Submit an Issue
+                  </h1>
+                  <span className="hidden sm:inline text-sm text-gray-500">
+                    Help resolve problems faster
+                  </span>
+                </div>
               </div>
 
-              {/* Priority */}
-              <div className="mb-3 text-left">
-                <label htmlFor="priority" className="block mb-1 font-semibold text-black text-sm">
-                  Priority
-                </label>
-                <select
-                  id="priority"
-                  value={priority}
-                  onChange={(e) => setPriority(e.target.value)}
-                  className="w-full py-1.5 px-2 border border-black rounded text-[#d72d18] text-sm focus:outline-none focus:ring-2 focus:ring-[#d72d18]"
-                >
-                  <option value="" disabled>
-                    Set Priority
-                  </option>
-                  <option value="P1">P1 - Admin (High)</option>
-                  <option value="P2">P2 - Coordinator (Normal)</option>
-                </select>
+              {/* Card body */}
+              <div className="px-5 sm:px-8 py-6 sm:py-8">
+                {error && (
+                  <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 shadow-sm">
+                    {error}
+                  </div>
+                )}
+
+                {submittedIssues.length > 0 ? (
+                  <div className="rounded-xl border border-gray-100 bg-white p-6 text-center text-black shadow-md">
+                    <div className="mx-auto mb-2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#E5383B]/10 text-[#E5383B]">
+                      <span className="text-2xl">&#10004;</span>
+                    </div>
+                    <h2 className="text-lg sm:text-xl font-semibold tracking-tight mb-1">Thank you!</h2>
+                    <p className="mb-1 text-sm text-gray-700">
+                      Your issue has been submitted and sent to{" "}
+                      <strong>{submittedIssues[submittedIssues.length - 1].recipient}</strong>.
+                    </p>
+                    <p className="text-xs text-gray-600">
+                      Issue ID:{" "}
+                      <strong>{submittedIssues[submittedIssues.length - 1].id}</strong>
+                    </p>
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={handleSubmit}
+                    className="rounded-xl border border-gray-100 bg-white p-5 sm:p-6 shadow-md text-black"
+                  >
+                    {/* Event ID */}
+                    <div className="mb-4">
+                      <label htmlFor="eventId" className="mb-1 block text-sm font-medium text-gray-800">
+                        Event ID
+                      </label>
+                      <input
+                        type="number"
+                        id="eventId"
+                        value={eventId}
+                        onChange={(e) => setEventId(e.target.value)}
+                        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 shadow-sm outline-none transition-all duration-200 focus:border-[#E5383B] focus:ring-2 focus:ring-[#E5383B]/30"
+                        placeholder="Enter Event ID"
+                      />
+                    </div>
+
+                    {/* Priority */}
+                    <div className="mb-4">
+                      <label htmlFor="priority" className="mb-1 block text-sm font-medium text-gray-800">
+                        Priority
+                      </label>
+                      <select
+                        id="priority"
+                        value={priority}
+                        onChange={(e) => setPriority(e.target.value)}
+                        className="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm outline-none transition-all duration-200 focus:border-[#E5383B] focus:ring-2 focus:ring-[#E5383B]/30"
+                      >
+                        <option value="" disabled>
+                          Set Priority
+                        </option>
+                        <option value="P1">P1 - Admin (High)</option>
+                        <option value="P2">P2 - Coordinator (Normal)</option>
+                      </select>
+                    </div>
+
+                    {/* Title */}
+                    <div className="mb-4">
+                      <label htmlFor="title" className="mb-1 block text-sm font-medium text-gray-800">
+                        Title
+                      </label>
+                      <input
+                        type="text"
+                        id="title"
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 shadow-sm outline-none transition-all duration-200 focus:border-[#E5383B] focus:ring-2 focus:ring-[#E5383B]/30"
+                        placeholder="Brief title of the issue"
+                      />
+                    </div>
+
+                    {/* Description */}
+                    <div className="mb-5">
+                      <label htmlFor="description" className="mb-1 block text-sm font-medium text-gray-800">
+                        Description
+                      </label>
+                      <textarea
+                        id="description"
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        rows={4}
+                        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 shadow-sm outline-none transition-all duration-200 focus:border-[#E5383B] focus:ring-2 focus:ring-[#E5383B]/30"
+                        placeholder="Describe the issue with relevant details"
+                      ></textarea>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="inline-flex w-full items-center justify-center rounded-lg bg-[#E5383B] px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d72d18] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5383B] focus-visible:ring-offset-2 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Submit Issue
+                    </button>
+                  </form>
+                )}
               </div>
 
-              {/* Title */}
-              <div className="mb-3 text-left">
-                <label htmlFor="title" className="block mb-1 font-semibold text-black text-sm">
-                  Title
-                </label>
-                <input
-                  type="text"
-                  id="title"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full py-1.5 px-2 border border-black rounded text-[#d72d18] text-sm focus:outline-none focus:ring-2 focus:ring-[#d72d18]"
-                />
+              {/* Card footer */}
+              <div className="border-t border-gray-100 px-5 sm:px-8 py-4">
+                <p className="text-center text-xs text-gray-500">
+                  Ensure all fields are complete. High priority alerts notify admins instantly.
+                </p>
               </div>
-
-              {/* Description */}
-              <div className="mb-3 text-left">
-                <label htmlFor="description" className="block mb-1 font-semibold text-black text-sm">
-                  Description
-                </label>
-                <textarea
-                  id="description"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  rows={4}
-                  className="w-full py-1.5 px-2 border border-black rounded text-[#d72d18] text-sm focus:outline-none focus:ring-2 focus:ring-[#d72d18]"
-                ></textarea>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-2.5 bg-[#d72d18] text-white rounded font-semibold text-sm hover:bg-[#b32414] transition-colors"
-              >
-                Submit Issue
-              </button>
-            </form>
-          )}
-        </div>
+            </section>
+          </div>
+        </main>
       </div>
     </div>
   );
 };
 
 export default IssueForm;
+

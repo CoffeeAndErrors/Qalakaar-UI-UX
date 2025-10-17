@@ -1,263 +1,148 @@
 import React, { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import axios from "axios";
 import Sidebar from "../../../common/Sidebar";
-import { FaClock, FaCheck, FaMicrophone, FaCheckCircle } from "react-icons/fa";
+import {
+  FaRegCalendarCheck, FaMapMarkerAlt, FaMicrophoneAlt, FaEye,
+  FaArrowRight, FaArrowLeft, FaInfoCircle
+} from "react-icons/fa";
 
 const CheckIn = () => {
-  const location = useLocation();
-  const event = location.state?.event;
-
-  const icons = [<FaClock />, <FaCheck />, <FaMicrophone />, <FaCheckCircle />];
-
   const [currentStep, setCurrentStep] = useState(0);
-  const [countdown, setCountdown] = useState(0);
-  const [performance, setPerformance] = useState(10);
+  const [countdown, setCountdown] = useState(4009);
 
-  const [latitude, setLatitude] = useState(null);
-  const [longitude, setLongitude] = useState(null);
-  const [accuracy, setAccuracy] = useState(null);
-  const [locationLabel, setLocationLabel] = useState("");
-  const [isLoadingLocation, setIsLoadingLocation] = useState(false);
-
-  // Countdown formatting
-  const formatTime = (totalSeconds) => {
-    const days = Math.floor(totalSeconds / 86400);
-    const hours = Math.floor((totalSeconds % 86400) / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    return `${days}d ${hours}h ${minutes}m ${seconds}s`;
+  const getCountdownParts = (seconds) => {
+    const d = Math.floor(seconds / 86400);
+    const h = Math.floor((seconds % 86400) / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return [d, h, m, s].map((x) => String(x).padStart(2, "0"));
   };
 
-  // Countdown for event start
   useEffect(() => {
-    if (!event) return;
-    const eventTime = new Date(event.time).getTime();
-    const now = Date.now();
-    const remainingSeconds = Math.max(Math.floor((eventTime - now) / 1000), 0);
-    setCountdown(remainingSeconds);
-  }, [event]);
-
-  useEffect(() => {
-    if (currentStep === 0 && countdown > 0) {
+    if (countdown > 0 && currentStep === 0) {
       const timer = setInterval(() => {
-        setCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(timer);
-            return 0;
-          }
-          return prev - 1;
-        });
+        setCountdown((prev) => (prev > 0 ? prev - 1 : 0));
       }, 1000);
       return () => clearInterval(timer);
     }
-  }, [currentStep, countdown]);
-
-  useEffect(() => {
-    if (currentStep === 2 && performance > 0) {
-      const timer = setInterval(() => setPerformance((prev) => prev - 1), 1000);
-      return () => clearInterval(timer);
-    }
-  }, [currentStep, performance]);
-
-  // Stepper navigation
-  const handleContinue = () => {
-    if (currentStep < steps.length - 1) setCurrentStep(currentStep + 1);
-  };
-  const handleBack = () => {
-    if (currentStep > 0) setCurrentStep(currentStep - 1);
-  };
-
-  // ✅ Handle location & check-in
-  const handleLocation = async () => {
-    if (!navigator.geolocation) {
-      alert("Geolocation not supported by this browser.");
-      return;
-    }
-
-    setIsLoadingLocation(true);
-
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const lat = position.coords.latitude;
-          const lon = position.coords.longitude;
-          const acc = position.coords.accuracy;
-
-          setLatitude(lat);
-          setLongitude(lon);
-          setAccuracy(acc);
-
-          // Reverse geocoding for descriptive label
-          try {
-            const nomRes = await axios.get(
-              "https://nominatim.openstreetmap.org/reverse",
-              { params: { format: "jsonv2", lat, lon, addressdetails: 1 } }
-            );
-            const address = nomRes.data.address || {};
-            const place =
-              address.city ||
-              address.town ||
-              address.village ||
-              address.hamlet ||
-              address.county ||
-              nomRes.data.display_name ||
-              "";
-            setLocationLabel(place);
-          } catch {
-            setLocationLabel("");
-          }
-
-          // Send check-in to backend
-          try {
-            const token = localStorage.getItem("token");
-            const res = await axios.post(
-              `${import.meta.env.VITE_HTTP_BACKEND}/api/checkin`,
-              {
-                eventId: event.id,
-                latitude: lat,
-                longitude: lon,
-                location: locationLabel,
-              },
-              { headers: { Authorization: `Bearer ${token}` } }
-            );
-
-            alert(res.data.message || "Checked in successfully!");
-          } catch (err) {
-            console.error(err);
-            alert(
-              err.response?.data?.message ||
-                "Failed to check in. Are you near the venue?"
-            );
-          }
-        } finally {
-          setIsLoadingLocation(false);
-        }
-      },
-      (error) => {
-        setIsLoadingLocation(false);
-        alert("Failed to get location: " + error.message);
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-    );
-  };
+  }, [countdown, currentStep]);
 
   const steps = [
-    {
-      label: "Countdown",
-      content: (
-        <div className="text-center text-xl font-bold">
-          {formatTime(countdown)} remaining
-        </div>
-      ),
-    },
-    {
-      label: "Check-In",
-      content: (
-        <div className="text-center space-y-4">
-          <button
-            onClick={handleLocation}
-            className="bg-[#E5383B] text-white rounded-lg px-6 py-3 text-sm sm:text-base font-medium hover:bg-[#d72d18] transition-colors disabled:opacity-50 shadow-lg"
-          >
-            Get Location & Check In
-          </button>
-
-          {isLoadingLocation && (
-            <p className="text-gray-700 mt-4">Fetching location...</p>
-          )}
-{/* 
-          {!isLoadingLocation && locationLabel && (
-            <p className="text-gray-700 mt-4">
-              <span className="font-semibold">{locationLabel}</span>
-            </p>
-          )} */}
-
-          {/* {!isLoadingLocation && latitude && longitude && (
-            <p className="text-gray-700 mt-4">
-              Latitude: {latitude}, Longitude: {longitude}
-              {accuracy && <span> (accuracy: {Math.round(accuracy)} m)</span>}
-            </p>
-          )} */}
-        </div>
-      ),
-    },
-    {
-      label: "Performance",
-      content: (
-        <div className="text-center text-xl font-bold">
-          {formatTime(performance)} remaining
-        </div>
-      ),
-    },
-    { label: "Finished", content: <div className="text-center text-xl font-bold">Thank you!</div> },
+    { label: "Countdown", icon: <FaRegCalendarCheck size={20} /> },
+    { label: "Check-In", icon: <FaMapMarkerAlt size={20} /> },
+    { label: "Performance", icon: <FaMicrophoneAlt size={20} /> },
+    { label: "Finished", icon: <FaEye size={20} /> },
   ];
 
+  const [d, h, m, s] = getCountdownParts(countdown);
+  const canContinue = currentStep < steps.length - 1;
+  const canBack = currentStep > 0;
+  const flowLineGradient =
+    "linear-gradient(90deg, #E5383B 0%, #E5383B 33%, #FFD600 66%, #22C55E 100%)";
+
   return (
-    <div className="relative flex min-h-screen overflow-visible bg-[#E5383B]">
+    <div className="relative min-h-screen bg-[#E5383B] flex">
       <Sidebar />
-      <div className="flex-grow flex items-center justify-center px-6 py-10 relative z-10">
-        <div className="bg-white/95 shadow-xl rounded-xl border border-gray-200 w-full max-w-5xl p-6 relative z-10 overflow-visible">
-          <div className="flex flex-col items-center">
-            {/* Stepper */}
-            <div className="flex items-center w-full max-w-3xl">
-              {steps.map((step, index) => (
-                <React.Fragment key={step.label}>
-                  <div className="flex flex-col items-center relative">
-                    <div
-                      className={`h-12 w-12 rounded-full flex items-center justify-center text-white shadow-lg ${
-                        index <= currentStep ? "bg-[#E5383B]" : "bg-gray-500"
-                      }`}
-                    >
-                      {icons[index]}
-                    </div>
-                    <span
-                      className={`mt-2 text-sm ${
-                        index === currentStep
-                          ? "text-[#E5383B] font-semibold"
-                          : "text-gray-700"
-                      }`}
-                    >
-                      {step.label}
-                    </span>
+      <main className="flex-1 flex justify-center items-start py-14 px-2 sm:px-6">
+        <div className="w-full max-w-xl rounded-2xl bg-white shadow-2xl ring-1 ring-black/10 px-0 lg:px-10 py-0 lg:py-6 flex flex-col">
+          {/* Title and Subtitle */}
+          <div className="flex items-center gap-4 border-b border-gray-100 py-5 px-7 md:px-10">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-[#E5383B]/10 text-[#E5383B]">
+              <FaRegCalendarCheck size={26} />
+            </span>
+            <div>
+              <h1 className="font-extrabold text-2xl md:text-2xl text-black leading-snug">Check-In Process</h1>
+              <div className="text-gray-400 text-sm mt-1">Stay ready and on time for your performance.</div>
+            </div>
+          </div>
+
+          {/* Progress Steps Bar with flow line */}
+          <div className="relative w-full mt-6 pb-4 px-0 md:px-10 flex flex-col items-center">
+            <div className="relative w-full flex justify-between items-center" style={{ minHeight: "63px" }}>
+              {/* Flow line under circles */}
+              <div className="absolute left-[8%] right-[8%] top-1/2 h-1 z-0"
+                style={{
+                  transform: "translateY(-50%)",
+                  background: flowLineGradient,
+                  borderRadius: "0.375rem"
+                }} />
+              {steps.map((step, i) => (
+                <div key={step.label} className="relative z-10 flex flex-col items-center w-1/5 min-w-[60px]">
+                  <div
+                    className={[
+                      "flex items-center justify-center rounded-full border-4 shadow",
+                      i < currentStep
+                        ? "bg-[#E5383B] border-[#E5383B] text-white shadow-lg"
+                        : i === currentStep
+                        ? "bg-white text-[#E5383B] border-[#E5383B] shadow-lg"
+                        : "bg-gray-100 border-gray-100 text-gray-300",
+                    ].join(" ")}
+                    style={{ width: "2.9rem", height: "2.9rem" }}
+                  >
+                    {step.icon}
                   </div>
-                  {index < steps.length - 1 && (
-                    <div
-                      className={`flex-1 h-0.5 mx-2 mt-5 ${
-                        index < currentStep ? "bg-[#E5383B]" : "bg-gray-400"
-                      }`}
-                    ></div>
+                  <span className={`text-xs font-semibold mt-1 text-center ${i === currentStep ? "text-[#E5383B]" : "text-gray-400"}`}>
+                    {step.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Smaller Countdown Timer Card */}
+          <div className="w-full bg-[#FAFBFC] mt-8 flex flex-col items-center rounded-xl py-4 md:py-5">
+            <div className="text-gray-500 font-semibold text-sm mb-4 tracking-wide">TIME REMAINING</div>
+            <div className="flex gap-2 md:gap-4">
+              {[
+                { val: d, label: "Days" },
+                { val: h, label: "Hours" },
+                { val: m, label: "Minutes" },
+                { val: s, label: "Seconds" },
+              ].map((block, idx, arr) => (
+                <React.Fragment key={block.label}>
+                  <div className="flex flex-col items-center bg-white rounded-xl px-4 py-2 shadow text-center min-w-[53px]">
+                    <span className="text-[#E5383B] text-2xl md:text-3xl font-extrabold leading-none tracking-wide">{block.val}</span>
+                    <span className="text-gray-500 mt-1 font-medium text-xs md:text-sm">{block.label}</span>
+                  </div>
+                  {idx < arr.length - 1 && (
+                    <span className="text-2xl text-gray-300 mx-1 select-none flex items-center">:</span>
                   )}
                 </React.Fragment>
               ))}
             </div>
+          </div>
 
-            {/* Step Content */}
-            <div className="mt-6 w-full max-w-3xl p-4 border rounded-lg shadow bg-white">
-              {steps[currentStep].content}
+          {/* Navigation + Info */}
+          <div className="flex flex-col gap-4 items-stretch w-full mt-9 mb-2 px-4 md:px-10">
+            <div className="flex justify-between gap-8 mb-2">
+              <button
+                className="flex items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-400 text-lg font-semibold px-8 py-3 shadow hover:bg-gray-100 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                disabled={!canBack}
+                onClick={() => setCurrentStep((s) => (s > 0 ? s - 1 : 0))}
+              >
+                <FaArrowLeft className="mr-2" /> Back
+              </button>
+              <button
+                className="flex items-center justify-center rounded-xl bg-[#E5383B] text-white text-lg font-semibold px-10 py-3 shadow hover:bg-[#d72d18] transition disabled:opacity-60 disabled:cursor-not-allowed"
+                disabled={!canContinue}
+                onClick={() => setCurrentStep((s) => (s < steps.length - 1 ? s + 1 : s))}
+              >
+                Continue <FaArrowRight className="ml-2" />
+              </button>
             </div>
-
-            {/* Navigation */}
-            <div className="flex gap-4 mt-4">
-              <button
-                className="bg-[#E5383B] text-white rounded-lg px-6 py-3 text-sm sm:text-base font-medium hover:bg-[#d72d18] transition-colors disabled:opacity-50 shadow-lg"
-                onClick={handleBack}
-                disabled={currentStep === 0}
-              >
-                Back
-              </button>
-              <button
-                className="bg-[#E5383B] text-white rounded-lg px-6 py-3 text-sm sm:text-base font-medium hover:bg-[#d72d18] transition-colors disabled:opacity-50 shadow-lg"
-                onClick={handleContinue}
-                disabled={currentStep === steps.length - 1}
-              >
-                Continue
-              </button>
+            <div className="w-full rounded-xl bg-[#F5F7FA] flex items-center px-5 py-4 text-gray-600 text-base shadow-sm border border-gray-100">
+              <FaInfoCircle className="mr-3 text-2xl text-gray-400" />
+              <span>Make sure location permissions are enabled for a smooth check-in experience.</span>
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 };
 
 export default CheckIn;
+
+
+
+
+

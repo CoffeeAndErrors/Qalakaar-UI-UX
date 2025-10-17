@@ -74,26 +74,36 @@ const AdminsIssuePage = () => {
       <div className="flex-grow flex items-center justify-center px-6 py-10 relative z-10">
         <div className="bg-white/95 shadow-xl rounded-xl border border-gray-200 w-full max-w-5xl p-6 relative z-10 overflow-visible">
           <div className="max-w-6xl mx-auto">
-            <h1 className="text-2xl font-bold text-black mb-4">Issues Dashboard</h1>
+            {/* Header with icon */}
+            <h1 className="flex items-center gap-2 text-2xl font-bold text-black mb-4">
+              <span
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#E5383B]/10 text-[#E5383B]"
+                aria-hidden="true"
+              >
+                {/* Ticket/issue icon */}
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M4 7a2 2 0 0 1 2-2h4.586a2 2 0 0 1 1.414.586l.414.414H18a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1 2 2 0 1 0 0 4 1 1 0 0 1 1 1v2a2 2 0 0 1-2 2h-5.586l-.414.414A2 2 0 0 1 10.586 21H6a2 2 0 0 1-2-2v-2a1 1 0 0 1 1-1 2 2 0 1 0 0-4 1 1 0 0 1-1-1V7zm6 1.5a.75.75 0 0 0 0 1.5h4a.75.75 0 0 0 0-1.5h-4zm0 4a.75.75 0 0 0 0 1.5h3a.75.75 0 0 0 0-1.5h-3z"/>
+                </svg>
+              </span>
+              Issues Dashboard
+            </h1>
 
             {/* Tabs */}
-           {/* Tabs */}
-  <div className="flex justify-center space-x-4 mb-4">
-    {["ADMIN", "COORDINATOR"].map((role) => (
-      <button
-        key={role}
-        onClick={() => setActiveTab(role)}
-        className={`px-4 py-1 rounded-md text-sm font-medium transition ${
-          activeTab === role
-            ? "bg-red-600 text-white shadow"
-            : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-        }`}
-      >
-        {role === "ADMIN" ? "Admin Issues" : "Coordinator Issues"}
-      </button>
-    ))}
-  </div>
-
+            <div className="flex justify-center space-x-4 mb-4">
+              {["ADMIN", "COORDINATOR"].map((role) => (
+                <button
+                  key={role}
+                  onClick={() => setActiveTab(role)}
+                  className={`px-4 py-1 rounded-md text-sm font-medium transition ${
+                    activeTab === role
+                      ? "bg-red-600 text-white shadow"
+                      : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                  }`}
+                >
+                  {role === "ADMIN" ? "Admin Issues" : "Coordinator Issues"}
+                </button>
+              ))}
+            </div>
 
             {/* Table */}
             {loading ? (
@@ -110,7 +120,6 @@ const AdminsIssuePage = () => {
                 <table className="min-w-full text-sm table-auto">
                   <thead className="bg-gray-100 text-xs uppercase">
                     <tr>
-                      {/* fixed width + preventing wrap on actions column */}
                       <th className="px-3 py-2 border text-left align-middle w-36">Actions</th>
                       <th className="px-3 py-2 border text-left align-middle">Title</th>
                       <th className="px-3 py-2 border text-left align-middle">Description</th>
@@ -143,7 +152,6 @@ const AdminsIssuePage = () => {
 
                         <td className="px-3 py-2 border align-middle">{issue.title}</td>
 
-                        {/* limit description height with truncate so buttons stay aligned visually */}
                         <td className="px-3 py-2 border align-middle max-w-xs">
                           <div className="text-sm text-black line-clamp-3">
                             {issue.description}
