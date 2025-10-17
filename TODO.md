@@ -1,0 +1,2 @@
+- [ ] Import CoordinatorOnboarding and BankingInfo in App.jsx
+- [ ] Add routes /coordinator-onboarding and /coordinator-banking in App.jsx
